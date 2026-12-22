@@ -168,7 +168,7 @@ document.getElementById('studentsTableBody').addEventListener('click', async (e)
     };
 
     try {
-        const response = await fetch(`http://localhost:5000/api/students/${studentId}`, {
+        const response = await fetch(`https://arsi-university-osrs-production.up.railway.app/api/students/${studentId}`, {
             method: 'PUT',
             headers: {
                 'Content-Type': 'application/json'
