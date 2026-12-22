@@ -5,6 +5,7 @@ const MySQLStore = require('express-mysql-session')(session);
 
 require('dotenv').config();
 
+const db = require('./src/config/db');
 const studentRoutes = require('./src/routes/studentRoutes');
 const authRoutes = require('./src/routes/authRoutes');
 
@@ -15,7 +16,6 @@ if (!process.env.SESSION_SECRET) {
     throw new Error('SESSION_SECRET is missing');
 }
 
-// Parse Railway MySQL connection URL
 function getDatabaseConfig() {
     if (process.env.MYSQL_URL) {
         const url = new URL(process.env.MYSQL_URL);
@@ -56,7 +56,6 @@ app.use(cors({
     credentials: true
 }));
 
-// MySQL session storage
 const sessionStore = new MySQLStore(getDatabaseConfig());
 
 app.use(session({
@@ -80,15 +79,35 @@ app.get('/', (req, res) => {
     res.send('Arsi University Online Student Registration System API is running!');
 });
 
-sessionStore.onReady()
-    .then(() => {
+// Create the users table automatically if it does not exist
+async function startServer() {
+    try {
+        await db.promise().query(`
+            CREATE TABLE IF NOT EXISTS users (
+                user_id INT AUTO_INCREMENT PRIMARY KEY,
+                student_id INT NULL,
+                email VARCHAR(255) NOT NULL UNIQUE,
+                password_hash VARCHAR(255) NOT NULL,
+                role ENUM('admin', 'student') NOT NULL DEFAULT 'student',
+                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                UNIQUE KEY unique_student_id (student_id)
+            )
+        `);
+
+        console.log('Users table checked successfully!');
+
+        await sessionStore.onReady();
+
         console.log('MySQL session store connected successfully!');
 
         app.listen(PORT, '0.0.0.0', () => {
             console.log(`Server running on port ${PORT}`);
         });
-    })
-    .catch(error => {
-        console.error('Session store connection failed:', error);
+
+    } catch (error) {
+        console.error('Server startup failed:', error);
         process.exit(1);
-    });
+    }
+}
+
+startServer();
