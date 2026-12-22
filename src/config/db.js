@@ -3,7 +3,16 @@ const mysql = require('mysql2');
 let db;
 
 if (process.env.MYSQL_URL) {
-    db = mysql.createConnection(process.env.MYSQL_URL);
+    const url = new URL(process.env.MYSQL_URL);
+
+    db = mysql.createConnection({
+        host: url.hostname,
+        port: Number(url.port),
+        user: decodeURIComponent(url.username),
+        password: decodeURIComponent(url.password),
+        database: url.pathname.slice(1),
+        allowPublicKeyRetrieval: true
+    });
 } else {
     db = mysql.createConnection({
         host: process.env.DB_HOST,
@@ -13,7 +22,7 @@ if (process.env.MYSQL_URL) {
     });
 }
 
-db.connect((err) => {
+db.connect(err => {
     if (err) {
         console.error('Database connection failed:', err.message);
     } else {
