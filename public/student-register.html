@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Account Registration | Arsi University</title>
+    <link rel="stylesheet" href="./css/style.css">
+</head>
+
+<body>
+
+    <header>
+        <h1>Arsi University</h1>
+        <p>Online Student Registration System</p>
+    </header>
+
+    <main class="login-container">
+
+        <section class="login-card">
+
+            <h2>Create Student Account</h2>
+            <p>Register to access your student portal.</p>
+
+            <form id="studentRegisterForm">
+
+                <div class="form-group">
+                    <label for="email">Registered Student Email</label>
+                    <input type="email" id="email" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="password">Create Password</label>
+                    <input type="password" id="password" minlength="8" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="confirmPassword">Confirm Password</label>
+                    <input type="password" id="confirmPassword" minlength="8" required>
+                </div>
+
+                <button type="submit" id="registerButton">
+                    Create Account
+                </button>
+
+                <p id="registerMessage" role="alert"></p>
+
+            </form>
+
+            <p class="login-footer">
+                Already have an account?
+                <a href="./login.html">Login here</a>
+            </p>
+
+        </section>
+
+    </main>
+
+    <script src="./js/student-register.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Student Dashboard | Arsi University</title>
+
+    <link rel="stylesheet" href="./css/style.css">
+</head>
+
+<body>
+
+    <header>
+        <h1>Arsi University</h1>
+        <p>Online Student Registration System</p>
+    </header>
+
+    <main class="dashboard-container">
+
+        <section class="dashboard-welcome">
+            <h2>Student Dashboard</h2>
+            <p>Welcome to your student portal.</p>
+        </section>
+
+        <section class="dashboard-card">
+
+            <h3>My Student Information</h3>
+
+            <div class="student-details">
+                <p><strong>Student ID:</strong> <span id="studentId">Loading...</span></p>
+
+                <p><strong>First Name:</strong> <span id="firstName">Loading...</span></p>
+
+                <p><strong>Last Name:</strong> <span id="lastName">Loading...</span></p>
+
+                <p><strong>Email:</strong> <span id="studentEmail">Loading...</span></p>
+
+                <p><strong>Department:</strong> <span id="department">Loading...</span></p>
+
+                <p><strong>Year of Study:</strong> <span id="studyYear">Loading...</span></p>
+            </div>
+
+        </section>
+
+        <button id="logoutButton">Logout</button>
+
+        <p id="dashboardMessage" role="alert"></p>
+
+    </main>
+
+    <script src="./js/student-dashboard.js"></script>
+
+</body>
+
+</html>

@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Arsi University | Online Student Registration</title>
+
+    <link rel="stylesheet" href="./css/style.css">
+</head>
+
+<body>
+
+    <!-- University Header -->
+    <header>
+        <h1>ARSI UNIVERSITY</h1>
+        <p>Online Student Registration System (OSRS)</p>
+    </header>
+
+    <main>
+
+        <!-- Welcome Section -->
+        <section class="welcome">
+            <h1>Welcome to Arsi University</h1>
+
+            <p>
+                Your academic journey starts here.
+                Register and become part of our university community.
+            </p>
+        </section>
+
+        <!-- Student Registration Section -->
+        <section class="registration">
+
+            <h2>Student Registration</h2>
+
+            <p>Enter your information carefully to complete your registration.</p>
+
+            <form id="registrationForm">
+
+                <div class="form-group">
+                    <label for="first_name">First Name</label>
+
+                    <input
+                        type="text"
+                        id="first_name"
+                        name="first_name"
+                        placeholder="Enter your first name"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="last_name">Last Name</label>
+
+                    <input
+                        type="text"
+                        id="last_name"
+                        name="last_name"
+                        placeholder="Enter your last name"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="email">Email Address</label>
+
+                    <input
+                        type="email"
+                        id="email"
+                        name="email"
+                        placeholder="Enter your email address"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="department">Department</label>
+
+                    <select id="department" name="department" required>
+                        <option value="">Select your department</option>
+                        <option value="Computer Science">Computer Science</option>
+                        <option value="Information Technology">Information Technology</option>
+                        <option value="Software Engineering">Software Engineering</option>
+                        <option value="Information System">Information System</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="year_of_study">Year of Study</label>
+
+                    <input
+                        type="number"
+                        id="year_of_study"
+                        name="year_of_study"
+                        placeholder="Enter your year (1-5)"
+                        min="1"
+                        max="5"
+                        required
+                    >
+                </div>
+
+                <button type="submit">Register Student</button>
+
+            </form>
+
+            <p id="registrationMessage"></p>
+
+        </section>
+
+        <!-- Registered Students Section -->
+        <section class="students-section">
+
+            <h2>Registered Students</h2>
+
+            <p>View and manage registered student records.</p>
+
+            <!-- Search Students -->
+            <input
+                type="text"
+                id="searchStudent"
+                placeholder="Search by ID, name, or email..."
+            >
+
+            <button id="loadStudents" type="button">
+                View Students
+            </button>
+
+            <!-- Student Records Table -->
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>First Name</th>
+                        <th>Last Name</th>
+                        <th>Email</th>
+                        <th>Department</th>
+                        <th>Year</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+                <tbody id="studentsTableBody">
+                    <!-- Student records will appear here -->
+                </tbody>
+
+            </table>
+        </section>
+
+    </main>
+
+    <!--University Footer-->
+    <footer>
+        <h3>ARSI UNIVERSITY</h3>
+
+        <P>Online Student Registration System</P>
+
+        <p>&copy; 2026 Arsi University. All rights reserved.</p>
+    </footer>
+
+    <!-- JavaScript File -->
+    <script src="./js/script.js"></script>
+
+</body>
+</html>
