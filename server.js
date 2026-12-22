@@ -95,6 +95,8 @@ async function startServer() {
         `);
 
         console.log('Users table checked successfully!');
+        const [columns] = await db.promise().query('SHOW COLUMNS FROM users');
+       console.log('Current users table columns:', columns.map(c => c.Field));
 
         await sessionStore.onReady();
 
