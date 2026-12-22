@@ -1,5 +1,6 @@
 const express = require('express');
 const cors = require('cors');
+const bcrypt = require('bcrypt');
 const session = require('express-session');
 const MySQLStore = require('express-mysql-session')(session);
 
@@ -151,6 +152,33 @@ async function setupUsersTable() {
 async function startServer() {
     try {
         await setupUsersTable();
+        // Create administrator account if it does not exist
+const adminEmail = 'admin@arsiuniversity.edu.et';
+const adminPassword = process.env.ADMIN_PASSWORD;
+
+if (!adminPassword) {
+    throw new Error('ADMIN_PASSWORD is missing from Railway variables');
+}
+
+const [existingAdmin] = await db.promise().query(
+    'SELECT user_id FROM users WHERE email = ?',
+    [adminEmail]
+);
+
+if (existingAdmin.length === 0) {
+    const passwordHash = await bcrypt.hash(adminPassword, 12);
+
+    await db.promise().query(
+        `INSERT INTO users
+        (student_id, email, password_hash, role)
+        VALUES (?, ?, ?, ?)`,
+        [null, adminEmail, passwordHash, 'admin']
+    );
+
+    console.log('Administrator account created successfully!');
+} else {
+    console.log('Administrator account already exists.');
+}
 
         await sessionStore.onReady();
 
