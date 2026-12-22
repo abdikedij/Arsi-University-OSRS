@@ -68,9 +68,9 @@ sessionStore.onReady()
     .then(() => {
         console.log('MySQL session store connected successfully!');
 
-        app.listen(PORT, () => {
-            console.log(`Server running on port ${PORT}`);
-        });
+       app.listen(PORT, '0.0.0.0', () => {
+    console.log(`Server running on port ${PORT}`);
+});
     })
     .catch(error => {
         console.error('Session store connection failed:', error);
