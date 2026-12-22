@@ -16,6 +16,7 @@ if (!process.env.SESSION_SECRET) {
     throw new Error('SESSION_SECRET is missing');
 }
 
+// Database configuration
 function getDatabaseConfig() {
     if (process.env.MYSQL_URL) {
         const url = new URL(process.env.MYSQL_URL);
@@ -40,6 +41,7 @@ function getDatabaseConfig() {
 
 app.set('trust proxy', 1);
 
+// Request logging
 app.use((req, res, next) => {
     console.log(req.method, req.url);
     next();
@@ -48,6 +50,7 @@ app.use((req, res, next) => {
 app.use(express.json());
 app.use(express.static('public'));
 
+// CORS configuration
 app.use(cors({
     origin: [
         'http://127.0.0.1:5500',
@@ -56,6 +59,7 @@ app.use(cors({
     credentials: true
 }));
 
+// MySQL session storage
 const sessionStore = new MySQLStore(getDatabaseConfig());
 
 app.use(session({
@@ -72,6 +76,7 @@ app.use(session({
     }
 }));
 
+// Application routes
 app.use('/api/students', studentRoutes);
 app.use('/api/auth', authRoutes);
 
@@ -79,24 +84,73 @@ app.get('/', (req, res) => {
     res.send('Arsi University Online Student Registration System API is running!');
 });
 
-// Create the users table automatically if it does not exist
+// Create and migrate users table
+async function setupUsersTable() {
+    await db.promise().query(`
+        CREATE TABLE IF NOT EXISTS users (
+            user_id INT AUTO_INCREMENT PRIMARY KEY,
+            student_id INT NULL,
+            email VARCHAR(255) NULL UNIQUE,
+            password_hash VARCHAR(255) NULL,
+            role ENUM('admin', 'student') NOT NULL DEFAULT 'student',
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+            UNIQUE KEY unique_student_id (student_id)
+        )
+    `);
+
+    let [columns] = await db.promise().query(
+        'SHOW COLUMNS FROM users'
+    );
+
+    let columnNames = columns.map(column => column.Field);
+
+    // Preserve existing IDs
+    if (columnNames.includes('id') && !columnNames.includes('user_id')) {
+        await db.promise().query(`
+            ALTER TABLE users
+            CHANGE COLUMN id user_id
+            BIGINT UNSIGNED NOT NULL AUTO_INCREMENT
+        `);
+    }
+
+    // Add missing columns
+    const requiredColumns = {
+        student_id: 'INT NULL',
+        email: 'VARCHAR(255) NULL UNIQUE',
+        password_hash: 'VARCHAR(255) NULL',
+        role: "ENUM('admin', 'student') NOT NULL DEFAULT 'student'",
+        created_at: 'TIMESTAMP DEFAULT CURRENT_TIMESTAMP'
+    };
+
+    for (const [name, definition] of Object.entries(requiredColumns)) {
+
+        [columns] = await db.promise().query(
+            'SHOW COLUMNS FROM users'
+        );
+
+        columnNames = columns.map(column => column.Field);
+
+        if (!columnNames.includes(name)) {
+            await db.promise().query(
+                `ALTER TABLE users ADD COLUMN ${name} ${definition}`
+            );
+        }
+    }
+
+    [columns] = await db.promise().query(
+        'SHOW COLUMNS FROM users'
+    );
+
+    console.log(
+        'Users table migration completed successfully!',
+        columns.map(column => column.Field)
+    );
+}
+
+// Start server
 async function startServer() {
     try {
-        await db.promise().query(`
-            CREATE TABLE IF NOT EXISTS users (
-                user_id INT AUTO_INCREMENT PRIMARY KEY,
-                student_id INT NULL,
-                email VARCHAR(255) NOT NULL UNIQUE,
-                password_hash VARCHAR(255) NOT NULL,
-                role ENUM('admin', 'student') NOT NULL DEFAULT 'student',
-                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-                UNIQUE KEY unique_student_id (student_id)
-            )
-        `);
-
-        console.log('Users table checked successfully!');
-        const [columns] = await db.promise().query('SHOW COLUMNS FROM users');
-      console.log('Current users table structure:', columns);
+        await setupUsersTable();
 
         await sessionStore.onReady();
 
